@@ -81,16 +81,18 @@ CoolRest is intentionally **read-only and zero-privilege**:
 Requires **macOS 14+** on **Apple Silicon**.
 
 ```sh
-brew install --cask --no-quarantine max-programming/tap/coolrest
+brew install --cask max-programming/tap/coolrest
+xattr -cr /Applications/CoolRest.app
 ```
 
 To upgrade later:
 
 ```sh
-brew upgrade --cask --no-quarantine max-programming/tap/coolrest
+brew upgrade --cask max-programming/tap/coolrest
+xattr -cr /Applications/CoolRest.app
 ```
 
-> CoolRest is ad-hoc signed rather than Apple Developer notarized, so `--no-quarantine` skips Gatekeeper's first-run quarantine prompt cleanly.
+> CoolRest is ad-hoc signed rather than Apple Developer notarized, so `xattr -cr` clears macOS Gatekeeper's quarantine flag once after installing. (On Homebrew 5+, approve the tap with `brew trust max-programming/tap` if prompted.)
 
 ### Download from Releases
 
