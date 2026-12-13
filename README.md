@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="CoolRest app icon" width="128" height="128">
+
 # CoolRest
 
 **Know why your MacBook palm rest is hot — right from your menu bar.**
