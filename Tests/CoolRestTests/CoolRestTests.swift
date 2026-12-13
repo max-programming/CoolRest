@@ -3,7 +3,8 @@ import Testing
 
 @Suite("CoolRest Engine")
 struct CoolRestTests {
-    @Test func `live IOKit battery reading handles MacBook and desktop Macs gracefully`() {
+    @Test("Live IOKit battery reading handles MacBook and desktop Macs gracefully")
+    func liveIOKitBatteryReading() {
         let bat = IOKitReader.readBattery()
         if bat.hasBattery {
             #expect(bat.temperatureC > 10 && bat.temperatureC < 85)
@@ -20,14 +21,16 @@ struct CoolRestTests {
         }
     }
 
-    @Test func `live memory telemetry returns sane values`() {
+    @Test("Live memory telemetry returns sane values")
+    func liveMemoryTelemetry() {
         let mem = IOKitReader.readMemory()
         #expect(mem.totalBytes >= 4_000_000_000)
         #expect(mem.usedBytes > 0 && mem.usedBytes <= mem.totalBytes)
         #expect(mem.usedFraction > 0 && mem.usedFraction <= 1.0)
     }
 
-    @Test func `fast charging diagnosis flags palm rest heat`() {
+    @Test("Fast charging diagnosis flags palm rest heat")
+    func fastChargingDiagnosisFlagsPalmRestHeat() {
         let hotCharging = BatteryTelemetry(
             temperatureC: 42.9,
             chargePercent: 67,
@@ -65,7 +68,8 @@ struct CoolRestTests {
         #expect(diag.suggestedAction == .stopDocker)
     }
 
-    @Test func `discharging battery reports positive dischargingWatts and zero chargingWatts`() {
+    @Test("Discharging battery reports positive dischargingWatts and zero chargingWatts")
+    func dischargingBatteryPowerMath() {
         var discharging = BatteryTelemetry.empty
         discharging.voltageV = 11.9
         discharging.temperatureC = 33.2
@@ -79,7 +83,8 @@ struct CoolRestTests {
         #expect(discharging.thermalLevel(warmC: 38, hotC: 41) == .cool)
     }
 
-    @Test func `warm temperature with Docker containers recommends stopping Docker`() {
+    @Test("Warm temperature with Docker containers recommends stopping Docker")
+    func warmTemperatureWithDockerRecommendsStopping() {
         var warm = BatteryTelemetry.empty
         warm.voltageV = 12.1
         warm.temperatureC = 39.2
@@ -97,7 +102,8 @@ struct CoolRestTests {
         #expect(diag.suggestedAction == .stopDocker)
     }
 
-    @Test func `high system draw without Docker names top process culprit`() {
+    @Test("High system draw without Docker names top process culprit")
+    func highSystemDrawNamesTopProcess() {
         var warm = BatteryTelemetry.empty
         warm.voltageV = 12.1
         warm.temperatureC = 39.5
@@ -117,7 +123,8 @@ struct CoolRestTests {
         #expect(diag.suggestedAction == .openBatterySettings)
     }
 
-    @Test func `high SSD swap surfaces informational notice even while cool`() {
+    @Test("High SSD swap surfaces informational notice even while cool")
+    func highSwapSurfacesNoticeWhileCool() {
         var cool = BatteryTelemetry.empty
         cool.voltageV = 12.2
         cool.temperatureC = 31.0
@@ -134,7 +141,8 @@ struct CoolRestTests {
         #expect(diag.headline.contains("swap"))
     }
 
-    @Test func `docker stack grouping separates multi-container and standalone stacks`() {
+    @Test("Docker stack grouping separates multi-container and standalone stacks")
+    func dockerStackGrouping() {
         let containers = [
             DockerContainer(id: "1", name: "supabase_db_acme-api", image: "pg", status: "Up", project: "acme-api"),
             DockerContainer(id: "2", name: "supabase_kong_acme-api", image: "kong", status: "Up", project: "acme-api"),
@@ -147,7 +155,8 @@ struct CoolRestTests {
         #expect(stacks[1].name == "myapp")
     }
 
-    @Test func `temperature formatting supports Celsius, Fahrenheit, and missing sensor`() {
+    @Test("Temperature formatting supports Celsius, Fahrenheit, and missing sensor")
+    func temperatureFormatting() {
         #expect(Format.temperature(38.5, fahrenheit: false) == "38.5°C")
         #expect(Format.temperature(38.5, fahrenheit: true) == "101.3°F")
         #expect(Format.temperatureRounded(38.6, fahrenheit: false) == "39°")
@@ -155,7 +164,8 @@ struct CoolRestTests {
         #expect(Format.temperature(0, fahrenheit: false) == "--°C")
     }
 
-    @Test func `power flow state uses a half-watt deadband`() {
+    @Test("Power flow state uses a half-watt deadband")
+    func powerFlowDeadband() {
         var b = BatteryTelemetry.empty
         b.isExternalConnected = true
         b.batteryPowerW = 27
@@ -168,7 +178,8 @@ struct CoolRestTests {
         #expect(b.flow == .battery)
     }
 
-    @Test func `menu bar glyph escalates from colon to bolt to warm and hot`() {
+    @Test("Menu bar glyph escalates from colon to bolt to warm and hot")
+    func menuBarGlyphEscalation() {
         #expect(DotGlyph.status(level: .cool, isCharging: false, isFastCharging: false) == .colon)
         #expect(DotGlyph.status(level: .cool, isCharging: true, isFastCharging: false) == .bolt)
         #expect(DotGlyph.status(level: .cool, isCharging: true, isFastCharging: true) == .fastBolt)
