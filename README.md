@@ -76,6 +76,22 @@ CoolRest is intentionally **read-only and zero-privilege**:
 
 ## Installation
 
+### Homebrew (Recommended)
+
+Requires **macOS 14+** on **Apple Silicon**.
+
+```sh
+brew install --cask --no-quarantine max-programming/tap/coolrest
+```
+
+To upgrade later:
+
+```sh
+brew upgrade --cask --no-quarantine max-programming/tap/coolrest
+```
+
+> CoolRest is ad-hoc signed rather than Apple Developer notarized, so `--no-quarantine` skips Gatekeeper's first-run quarantine prompt cleanly.
+
 ### Download from Releases
 
 1. Download the latest `CoolRest-*-arm64.dmg` (or `.zip`) from [GitHub Releases](https://github.com/max-programming/CoolRest/releases).
