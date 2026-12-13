@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a sensor quirk, UI issue, or crash in CoolRest
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Because Apple exposes battery and power telemetry differently across Mac chips and macOS versions, hardware details help a ton.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to see.
+    validations:
+      required: true
+
+  - type: input
+    id: mac-model
+    attributes:
+      label: Mac model & chip
+      placeholder: e.g. MacBook Pro 16" (M5 Pro), MacBook Air 13" (M2)
+    validations:
+      required: true
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: e.g. macOS 15.4 / macOS 27.2.1
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: CoolRest version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: ioreg
+    attributes:
+      label: Battery sensor diagnostics (optional, for sensor/wattage bugs)
+      description: |
+        Run this in Terminal and paste the output (no serial numbers needed):
+        `ioreg -rc AppleSmartBattery | grep -iE "Temperature|CurrentCapacity|Voltage|Amperage|SystemLoad|SystemPowerIn|BatteryPower|Watts|IsCharging"`
+      render: shell

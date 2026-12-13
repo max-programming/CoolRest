@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp Info.plist version
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ steps.version.outputs.version }}" Info.plist
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build release app bundle
+        run: ./build-app.sh
+
+      - name: Package ZIP and DMG
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          mkdir -p dist/dmg-staging
+          ditto -c -k --sequesterRsrc --keepParent .build/CoolRest.app "dist/CoolRest-${VER}-arm64.zip"
+
+          cp -R .build/CoolRest.app dist/dmg-staging/
+          ln -s /Applications dist/dmg-staging/Applications
+          hdiutil create \
+            -volname "CoolRest ${VER}" \
+            -srcfolder dist/dmg-staging \
+            -ov -format UDZO \
+            "dist/CoolRest-${VER}-arm64.dmg"
+
+          (cd dist && shasum -a 256 "CoolRest-${VER}-arm64.dmg" "CoolRest-${VER}-arm64.zip" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CoolRest ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/CoolRest-${{ steps.version.outputs.version }}-arm64.dmg
+            dist/CoolRest-${{ steps.version.outputs.version }}-arm64.zip
+            dist/SHA256SUMS.txt

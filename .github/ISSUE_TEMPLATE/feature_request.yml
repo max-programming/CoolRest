@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement to CoolRest's monitoring, alerts, or UI
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: e.g. I'd like an alert when my MacBook is hot while in clamshell mode...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior or UX
+      description: How should it look or behave while keeping CoolRest minimal and zero-privilege?
+    validations:
+      required: true
